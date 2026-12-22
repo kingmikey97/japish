@@ -1,11 +1,20 @@
 
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { Volume2, VolumeX, Music } from 'lucide-react';
 import { useMusic } from '@/contexts/MusicContext';
 
-export default function MusicPlayer() {
-  const { isPlaying, currentSong, togglePlay } = useMusic();
+export default function MusicPlayer({ autoPlay = false }) {
+  const { isPlaying, currentSong, togglePlay, play } = useMusic();
+  const attemptedAutoPlay = useRef(false);
+
+  useEffect(() => {
+    if (!autoPlay || attemptedAutoPlay.current) return;
+    attemptedAutoPlay.current = true;
+    // Autoplay solo cuando este componente lo solicita (ej. /japish/nonstop)
+    play();
+  }, [autoPlay, play]);
 
   return (
     <>

@@ -9,46 +9,34 @@ const MusicContext = createContext();
 // ============================================
 const PLAYLIST = [
   { title: 'Party Song 1', url: '/music/song1.mp3' },
-  { title: 'Party Song 2', url: '/music/song2.mp3' },
-  { title: 'Party Song 3', url: '/music/song3.mp3' },
-  { title: 'Party Song 4', url: '/music/song4.mp3' },
-  { title: 'Party Song 5', url: '/music/song5.mp3' },
-  { title: 'Party Song 6', url: '/music/song6.mp3' },
 ];
 
 export function MusicProvider({ children }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTrack, setCurrentTrack] = useState(0);
   const audioRef = useRef(null);
+  const currentTrackRef = useRef(0);
 
   useEffect(() => {
-    // Crear el elemento de audio una sola vez
+    // Crear el elemento de audio una sola vez (sin autoplay global)
     if (!audioRef.current) {
-      audioRef.current = new Audio(PLAYLIST[0].url);
-      audioRef.current.volume = 0.0;
-      audioRef.current.loop = false;
-      
+      const audio = new Audio(PLAYLIST[0].url);
+      audio.volume = 0.5;
+      audio.loop = false;
+
       // Cuando termine la canción, pasar a la siguiente
-      audioRef.current.addEventListener('ended', () => {
-        const nextTrack = (currentTrack + 1) % PLAYLIST.length;
+      audio.addEventListener('ended', () => {
+        const nextTrack = (currentTrackRef.current + 1) % PLAYLIST.length;
+        currentTrackRef.current = nextTrack;
         setCurrentTrack(nextTrack);
-        audioRef.current.src = PLAYLIST[nextTrack].url;
-        audioRef.current.play();
+        audio.src = PLAYLIST[nextTrack].url;
+        audio.play().catch((err) => {
+          console.log('No se pudo reproducir la siguiente canción:', err);
+          setIsPlaying(false);
+        });
       });
 
-      // Intentar reproducir automáticamente al cargar
-      // Nota: Algunos navegadores bloquean autoplay, pero intentamos
-      const playPromise = audioRef.current.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            setIsPlaying(false);
-          })
-          .catch(() => {
-            // Si el navegador bloquea autoplay, esperamos interacción del usuario
-            console.log('Autoplay bloqueado - esperando interacción del usuario');
-          });
-      }
+      audioRef.current = audio;
     }
 
     return () => {
@@ -57,26 +45,35 @@ export function MusicProvider({ children }) {
     };
   }, []);
 
-  // Cambiar canción cuando currentTrack cambia
+  // Cambiar canción cuando currentTrack cambia por acción externa
   useEffect(() => {
-    if (audioRef.current && currentTrack > 0) {
-      audioRef.current.src = PLAYLIST[currentTrack].url;
-      if (isPlaying) {
-        audioRef.current.play();
-      }
-    }
+    currentTrackRef.current = currentTrack;
   }, [currentTrack]);
 
-  const togglePlay = () => {
-    if (!audioRef.current) return;
-
-    if (isPlaying) {
-      audioRef.current.pause();
+  const play = async () => {
+    if (!audioRef.current) return false;
+    try {
+      await audioRef.current.play();
+      setIsPlaying(true);
+      return true;
+    } catch (err) {
+      console.log('No se pudo reproducir la música:', err);
       setIsPlaying(false);
+      return false;
+    }
+  };
+
+  const pause = () => {
+    if (!audioRef.current) return;
+    audioRef.current.pause();
+    setIsPlaying(false);
+  };
+
+  const togglePlay = () => {
+    if (isPlaying) {
+      pause();
     } else {
-      audioRef.current.play()
-        .then(() => setIsPlaying(false))
-        .catch(err => console.log('Error al reproducir:', err));
+      play();
     }
   };
 
@@ -84,6 +81,8 @@ export function MusicProvider({ children }) {
     isPlaying,
     currentTrack,
     currentSong: PLAYLIST[currentTrack],
+    play,
+    pause,
     togglePlay,
   };
 

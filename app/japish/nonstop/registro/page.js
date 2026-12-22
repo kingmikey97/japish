@@ -550,7 +550,7 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
               
               <div className="mt-4 bg-red-500/20 border-2 border-red-400 rounded-xl p-4">
                 <p className="text-red-400 font-black text-center">
-                  ⏰ TU RESERVA ESTÁ ACTIVA POR 20 MINUTOS
+                  ⏰ TU RESERVA ESTÁ ACTIVA POR 10 MINUTOS
                 </p>
                 <p className="text-white text-sm text-center mt-2">
                   Después de este tiempo, si no confirmamos tu pago, los asientos estarán disponibles nuevamente

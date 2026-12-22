@@ -7,9 +7,8 @@ import { CheckCircle, XCircle, Clock, Users, DollarSign, RefreshCw, Eye, Filter,
 // CREDENCIALES DE ADMIN (Cambiar según necesites)
 // ============================================
 const ADMIN_CREDENTIALS = [
-  { username: 'admin', password: 'nonstop2025' },
-  { username: 'miguel', password: 'miguel123' },
-  { username: 'juan', password: 'juan123' },
+  { username: 'Mikey', password: '321@mikey' },
+  
 ];
 
 export default function PanelAdmin() {
@@ -31,8 +30,11 @@ export default function PanelAdmin() {
   const cargarReservas = async () => {
     try {
       setLoading(true);
-      const { obtenerReservasAdmin } = await import('@/lib/database-nonstop');
-      
+      const { obtenerReservasAdmin, expirarReservasVencidas } = await import('@/lib/database-nonstop');
+
+      // Liberar primero las reservas que ya cumplieron los 10 minutos
+      await expirarReservasVencidas();
+
       const data = await obtenerReservasAdmin();
       setReservas(data || []);
       
@@ -401,7 +403,7 @@ function PantallaLogin({ onLogin }) {
           </div>
         </div>
 
-        {process.env.NODE_ENV === 'development' && (
+       {/*  {process.env.NODE_ENV === 'development' && (
           <div className="mt-4 bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
             <p className="text-blue-400 text-sm font-bold mb-2">👨‍💻 Usuarios de prueba:</p>
             <div className="text-blue-300 text-xs space-y-1 font-mono">
@@ -410,7 +412,7 @@ function PantallaLogin({ onLogin }) {
               ))}
             </div>
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );
