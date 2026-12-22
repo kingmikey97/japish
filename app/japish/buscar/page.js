@@ -3,7 +3,16 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Search, User, Building, Briefcase, ArrowRight, Loader2 } from 'lucide-react';
+import { Search, User, Building, Briefcase, ArrowRight, Loader2, Bus } from 'lucide-react';
+
+const DESTINOS_ESPECIALES = [
+  {
+    href: '/japish/nonstop',
+    title: 'NON STOP THE MADNESS - Buses La Paz -> Cochabamba',
+    subtitle: 'Reserva tu asiento para el viaje',
+    keywords: ['madness', 'non stop', 'nonstop', 'the madness', 'buses', 'bus', 'non stop madness'],
+  },
+];
 
 // ============================================
 // COMPONENTE INTERNO - CONTENIDO DE BÚSQUEDA
@@ -15,6 +24,7 @@ function SearchContent() {
   
   const [searchQuery, setSearchQuery] = useState(query);
   const [results, setResults] = useState([]);
+  const [specialResults, setSpecialResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -23,12 +33,19 @@ function SearchContent() {
   async function searchProfiles(searchTerm, pageNum = 1, append = false) {
     if (!searchTerm || searchTerm.length < 3) {
       setResults([]);
+      setSpecialResults([]);
       return;
     }
     
     setLoading(true);
     
     try {
+      const searchLower = searchTerm.toLowerCase().trim();
+      const matchedSpecial = DESTINOS_ESPECIALES.filter((destino) =>
+        destino.keywords.some((keyword) => searchLower.includes(keyword))
+      );
+      setSpecialResults(matchedSpecial);
+
       const { data: allProfiles, error } = await supabase
         .from('profiles')
         .select('username, name, title, company, especialization, image, template_id');
@@ -39,9 +56,7 @@ function SearchContent() {
         return;
       }
       
-      const searchLower = searchTerm.toLowerCase();
-      
-      const filtered = allProfiles.filter(profile => {
+      const filtered = (allProfiles || []).filter(profile => {
         return (
           profile.username?.toLowerCase().includes(searchLower) ||
           profile.name?.toLowerCase().includes(searchLower) ||
@@ -160,8 +175,8 @@ function SearchContent() {
                   'Buscando...'
                 ) : (
                   <>
-                    {results.length} resultado{results.length !== 1 ? 's' : ''} 
-                    {results.length > 0 && (
+                    {results.length + specialResults.length} resultado{(results.length + specialResults.length) !== 1 ? 's' : ''}
+                    {(results.length + specialResults.length) > 0 && (
                       <span className="text-gray-400"> para "{query}"</span>
                     )}
                   </>
@@ -177,7 +192,34 @@ function SearchContent() {
             
             {!loading || page > 1 ? (
               <div className="space-y-4">
-                {results.length === 0 && !loading ? (
+                {specialResults.map((destino) => (
+                  <a
+                    key={destino.href}
+                    href={destino.href}
+                    className="block bg-gradient-to-r from-yellow-500/20 via-pink-500/20 to-purple-500/20 backdrop-blur-sm border border-yellow-400/40 rounded-2xl p-6 hover:border-yellow-300 hover:bg-white/10 transition-all group"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="flex-shrink-0 w-16 h-16 rounded-full bg-yellow-400/20 border-2 border-yellow-400/50 flex items-center justify-center">
+                        <Bus size={28} className="text-yellow-300" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-yellow-300 mb-1 uppercase tracking-wide">Viaje / Evento</p>
+                        <h3 className="text-lg font-bold text-white mb-1 group-hover:text-yellow-200 transition-colors">
+                          {destino.title}
+                        </h3>
+                        <p className="text-sm text-gray-300">{destino.subtitle}</p>
+                      </div>
+                      <div className="flex-shrink-0">
+                        <ArrowRight
+                          size={24}
+                          className="text-yellow-300/70 group-hover:text-yellow-300 group-hover:translate-x-1 transition-all"
+                        />
+                      </div>
+                    </div>
+                  </a>
+                ))}
+
+                {results.length === 0 && specialResults.length === 0 && !loading ? (
                   <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-12 text-center">
                     <div className="text-6xl mb-4">🔍</div>
                     <h3 className="text-2xl font-bold text-white mb-2">

@@ -388,8 +388,8 @@ export default function NonStopMadness() {
         )}
         
     
-      {/* AGREGAR ESTO AL FINAL */}
-      <MusicPlayer />
+      {/* Reproductor: autoplay solo en /japish/nonstop */}
+      <MusicPlayer autoPlay />
     </div>
   
       {/* Footer */}
