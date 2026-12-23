@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, use } from 'react';
-import { X, Download, CheckCircle, AlertCircle, Sparkles, PartyPopper } from 'lucide-react';
+import { X, Download, CheckCircle, AlertCircle, Sparkles, PartyPopper, HelpCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useNonstopHelp } from '@/components/NonstopHelp';
 
 export default function RegistroNonStop({ searchParams }) {
   const router = useRouter();
@@ -414,6 +415,8 @@ export default function RegistroNonStop({ searchParams }) {
 
 // Componente del Modal de QR
 function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onClose }) {
+  const router = useRouter();
+  const { openHelp } = useNonstopHelp();
   const [qrUrl, setQrUrl] = useState('');
   const [whatsappPagos, setWhatsappPagos] = useState('');
   const [precioAsiento, setPrecioAsiento] = useState(220);
@@ -422,8 +425,8 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
 
   const cerrarModal = () => {
     onClose();
-    // Redirigir a la página de selección de asientos
-    window.location.href = '/japish/nonstop';
+    // Navegación client-side para no cortar la música
+    router.push('/japish/nonstop');
   };
   
   // Cargar configuración desde Supabase
@@ -558,6 +561,14 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
                   Después de este tiempo, si no confirmamos tu pago, los asientos estarán disponibles nuevamente
                 </p>
               </div>
+
+              <button
+                onClick={openHelp}
+                className="mt-4 w-full flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 border border-yellow-300/60 text-yellow-200 font-black py-3 rounded-xl transition-all"
+              >
+                <HelpCircle size={20} />
+                ¿TIENES DUDAS? VER AYUDA
+              </button>
             </div>
             
             {/* Resumen de datos */}

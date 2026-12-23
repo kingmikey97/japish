@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useRef, useEffect } from 'react';
+import { createContext, useContext, useState, useRef, useEffect, useCallback } from 'react';
 
 const MusicContext = createContext();
 
@@ -50,7 +50,7 @@ export function MusicProvider({ children }) {
     currentTrackRef.current = currentTrack;
   }, [currentTrack]);
 
-  const play = async () => {
+  const play = useCallback(async () => {
     if (!audioRef.current) return false;
     try {
       await audioRef.current.play();
@@ -61,21 +61,21 @@ export function MusicProvider({ children }) {
       setIsPlaying(false);
       return false;
     }
-  };
+  }, []);
 
-  const pause = () => {
+  const pause = useCallback(() => {
     if (!audioRef.current) return;
     audioRef.current.pause();
     setIsPlaying(false);
-  };
+  }, []);
 
-  const togglePlay = () => {
-    if (isPlaying) {
+  const togglePlay = useCallback(() => {
+    if (audioRef.current && !audioRef.current.paused) {
       pause();
     } else {
       play();
     }
-  };
+  }, [play, pause]);
 
   const value = {
     isPlaying,

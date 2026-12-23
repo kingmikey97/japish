@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Music, MapPin, Calendar, ArrowRight, Users, Sparkles, PartyPopper } from 'lucide-react';
 
 export default function NonStopMadness() {
+  const router = useRouter();
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -81,9 +83,9 @@ export default function NonStopMadness() {
   
   const handleContinue = () => {
     if (selectedSeats.length > 0) {
-      // Navegar al formulario de registro con los asientos como parámetro
+      // Navegación client-side para no recargar la página ni cortar la música
       const seatsParam = selectedSeats.join(',');
-      window.location.href = `/japish/nonstop/registro?seats=${seatsParam}`;
+      router.push(`/japish/nonstop/registro?seats=${seatsParam}`);
     }
   };
   
