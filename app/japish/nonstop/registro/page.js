@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, use } from 'react';
-import { X, Download, Music, Volume2, VolumeX, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, Download, CheckCircle, AlertCircle, Sparkles, PartyPopper } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export default function RegistroNonStop({ searchParams }) {
@@ -17,8 +17,6 @@ export default function RegistroNonStop({ searchParams }) {
   const [bebidaPreferida, setBebidaPreferida] = useState('');
   const [codigoDeposito, setCodigoDeposito] = useState('');
   const [showQRModal, setShowQRModal] = useState(false);
-  const [musicPlaying, setMusicPlaying] = useState(false);
-  const [musicMuted, setMusicMuted] = useState(true);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [precioAsiento, setPrecioAsiento] = useState(220);
@@ -172,48 +170,47 @@ export default function RegistroNonStop({ searchParams }) {
     }
   };
   
-  // Toggle música
-  const toggleMusic = () => {
-    setMusicMuted(!musicMuted);
-    // TODO: Implementar reproducción de audio
-  };
-  
   if (selectedSeats.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-900 to-red-900 flex items-center justify-center p-4">
-        <div className="bg-gray-900 border-2 border-yellow-400 rounded-2xl p-8 text-center">
-          <AlertCircle size={48} className="text-yellow-400 mx-auto mb-4" />
+      <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f97316_0%,_#a21caf_28%,_#312e81_58%,_#020617_100%)] flex items-center justify-center p-4">
+        <div className="bg-gray-950/90 border-2 border-yellow-300/70 rounded-2xl p-8 text-center max-w-md w-full shadow-[0_0_35px_rgba(236,72,153,0.25)]">
+          <AlertCircle size={48} className="text-yellow-300 mx-auto mb-4" />
           <h2 className="text-2xl font-black text-white mb-2">No hay asientos seleccionados</h2>
-          <p className="text-gray-400 mb-6">Debes seleccionar asientos primero</p>
+          <p className="text-gray-300 mb-6">Debes seleccionar asientos primero</p>
           <button
             onClick={() => router.push('/japish/nonstop')}
-            className="bg-gradient-to-r from-yellow-400 to-orange-500 text-gray-900 font-black px-6 py-3 rounded-xl hover:scale-105 transition-all"
+            className="bg-gradient-to-r from-yellow-400 via-pink-500 to-cyan-400 text-slate-950 font-black px-6 py-3 rounded-xl hover:scale-105 transition-all"
           >
-            Volver a Selección
+            Volver a Selecci?n
           </button>
         </div>
       </div>
     );
   }
-  
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-900 to-red-900 relative">
-      
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f97316_0%,_#a21caf_28%,_#312e81_58%,_#020617_100%)] relative">
+
       {/* Header */}
-      <header className="border-b-4 border-yellow-400 bg-black/50 backdrop-blur-sm sticky top-0 z-40">
-        <div className="container mx-auto px-4 py-6">
+      <header className="border-b-4 border-yellow-300/90 bg-black/35 backdrop-blur-md sticky top-0 z-40">
+        <div className="container mx-auto px-4 py-5 sm:py-6">
           <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300">
+            <div className="inline-flex items-center gap-2 bg-yellow-300/15 border border-yellow-300/30 text-yellow-100 font-bold px-3 py-1 rounded-full text-xs sm:text-sm mb-3">
+              <Sparkles size={14} />
+              <span>Modo fiesta activado</span>
+              <Sparkles size={14} />
+            </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-pink-200 to-cyan-200">
               REGISTRO DE PASAJEROS
             </h1>
-            <p className="text-yellow-400 font-bold mt-2">Non Stop Madness | La Paz → Cochabamba</p>
+            <p className="text-yellow-200 font-bold mt-2 text-sm sm:text-base">Non Stop Madness | La Paz ? Cochabamba</p>
           </div>
         </div>
       </header>
-      
+
       {/* Contenido */}
-      <div className="container mx-auto px-4 py-12">
-        
+      <div className="container mx-auto px-4 py-8 sm:py-12">
+
         {/* Resumen de asientos seleccionados */}
         <div className="max-w-4xl mx-auto mb-8">
           <div className="bg-gradient-to-r from-yellow-400 via-pink-400 to-purple-400 p-1 rounded-2xl">
@@ -400,18 +397,6 @@ export default function RegistroNonStop({ searchParams }) {
         
       </div>
       
-      {/* Botón de música (esquina inferior izquierda) */}
-      <button
-        onClick={toggleMusic}
-        className="fixed bottom-6 left-6 w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-all z-50"
-      >
-        {musicMuted ? (
-          <VolumeX size={28} className="text-white" />
-        ) : (
-          <Volume2 size={28} className="text-white" />
-        )}
-      </button>
-      
       {/* Modal de QR */}
       {showQRModal && (
         <QRModal
@@ -433,6 +418,13 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
   const [whatsappPagos, setWhatsappPagos] = useState('');
   const [precioAsiento, setPrecioAsiento] = useState(220);
   const [loading, setLoading] = useState(true);
+  const [aceptado, setAceptado] = useState(false);
+
+  const cerrarModal = () => {
+    onClose();
+    // Redirigir a la página de selección de asientos
+    window.location.href = '/japish/nonstop';
+  };
   
   // Cargar configuración desde Supabase
   useEffect(() => {
@@ -474,17 +466,13 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
   
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-gradient-to-br from-purple-900 to-pink-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-gradient-to-br from-purple-900 via-pink-900 to-indigo-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-white/10 shadow-[0_0_50px_rgba(236,72,153,0.25)]">
         
         {/* Header del modal */}
-        <div className="sticky top-0 bg-gradient-to-r from-yellow-400 to-orange-500 p-6 rounded-t-3xl flex items-center justify-between z-10">
-          <h2 className="text-3xl font-black text-gray-900">¡RESERVA CONFIRMADA!</h2>
+        <div className="sticky top-0 bg-gradient-to-r from-yellow-400 via-pink-400 to-orange-400 p-5 sm:p-6 rounded-t-3xl flex items-center justify-between z-10">
+          <h2 className="text-2xl sm:text-3xl font-black text-gray-900">¡RESERVA CONFIRMADA!</h2>
           <button
-            onClick={() => {
-              onClose();
-              // Redirigir a la página de selección de asientos
-              window.location.href = '/japish/nonstop';
-            }}
+            onClick={cerrarModal}
             className="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center hover:scale-110 transition-all"
             title="Cerrar y volver a inicio"
           >
@@ -537,6 +525,20 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
                 DESCARGAR QR
               </button>
             </div>
+
+            {aceptado && (
+              <div className="mb-8 bg-gradient-to-r from-emerald-500/20 via-lime-400/15 to-cyan-400/20 border-2 border-emerald-300/60 rounded-2xl p-6 text-center animate-fade-in shadow-[0_0_30px_rgba(74,222,128,0.2)]">
+                <div className="flex justify-center gap-2 mb-3 text-yellow-200">
+                  <Sparkles size={28} className="animate-bounce" />
+                  <PartyPopper size={32} className="animate-pulse" />
+                  <Sparkles size={28} className="animate-bounce" />
+                </div>
+                <p className="text-2xl sm:text-3xl font-black text-white mb-2">¡Gracias por tu reserva!</p>
+                <p className="text-emerald-100 font-semibold">
+                  Ya tienes tu QR. Envía el comprobante por WhatsApp para confirmar tus asientos.
+                </p>
+              </div>
+            )}
             
             {/* Instrucciones */}
             <div className="bg-yellow-400/20 border-2 border-yellow-400 rounded-2xl p-6 mb-8">
@@ -585,6 +587,24 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
                   <span className="text-yellow-400 font-black text-3xl">Bs. {totalPagar}</span>
                 </div>
               </div>
+            </div>
+
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 sm:justify-end">
+              {!aceptado ? (
+                <button
+                  onClick={() => setAceptado(true)}
+                  className="w-full sm:w-auto bg-gradient-to-r from-yellow-400 via-pink-500 to-cyan-400 text-slate-950 font-black px-8 py-4 rounded-xl hover:scale-[1.02] transition-all shadow-lg shadow-pink-500/30"
+                >
+                  ACEPTAR
+                </button>
+              ) : (
+                <button
+                  onClick={cerrarModal}
+                  className="w-full sm:w-auto bg-gradient-to-r from-emerald-400 to-lime-400 text-slate-950 font-black px-8 py-4 rounded-xl hover:scale-[1.02] transition-all shadow-lg shadow-emerald-500/30"
+                >
+                  VOLVER A ASIENTOS
+                </button>
+              )}
             </div>
             
           </div>
