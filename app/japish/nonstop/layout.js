@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import MusicPlayer from '@/components/MusicPlayer';
+import NonstopHelpProvider from '@/components/NonstopHelp';
 import { useMusic } from '@/contexts/MusicContext';
 
 export default function NonstopLayout({ children }) {
@@ -17,9 +18,11 @@ export default function NonstopLayout({ children }) {
   }, [isAdminRoute, pause]);
 
   return (
-    <>
+    <NonstopHelpProvider>
       {children}
-      {!isAdminRoute && <MusicPlayer autoPlay={pathname === '/japish/nonstop'} />}
-    </>
+      {/* El player vive en el layout: sigue sonando en todas las subrutas del flujo,
+          excepto en /japish/nonstop/admin y sus subrutas */}
+      {!isAdminRoute && <MusicPlayer autoPlay />}
+    </NonstopHelpProvider>
   );
 }

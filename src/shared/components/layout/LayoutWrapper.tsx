@@ -9,6 +9,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   const pathname = usePathname();
 
   const isProfileCard = /^\/japish\/[^\/]+$/.test(pathname) && !pathname.endsWith('/buscar');
+  const isNonstopRoute = pathname === '/japish/nonstop' || pathname?.startsWith('/japish/nonstop/');
 
   return (
     <>
@@ -16,8 +17,8 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
       <main className="flex-1 flex flex-col">
         {children}
       </main>
-      {!isProfileCard && <Footer />}
-      {!isProfileCard && <WhatsAppButton />}
+      {!isProfileCard && !isNonstopRoute && <Footer />}
+      {!isProfileCard && !isNonstopRoute && <WhatsAppButton />}
     </>
   );
 }
