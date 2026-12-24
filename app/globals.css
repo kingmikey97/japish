@@ -218,3 +218,68 @@ h1, h2, h3, h4, h5, h6 {
 .animate-fade-in {
   animation: fade-in 0.35s ease-out both;
 }
+
+/* ============================================
+   FONDO ANIMADO - COMPRA DE BOLETOS NON STOP
+   ============================================ */
+.nonstop-bg-layer {
+  position: fixed;
+  inset: 1%;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('/images/nonstop/bk-madness.jpeg');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  opacity: 0.90;
+  filter: saturate(1.2) contrast(1.05);
+  will-change: transform;
+  animation: nonstop-bg-float 12s ease-in-out infinite alternate;
+}
+
+.nonstop-bg-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(2, 6, 23, 0.35) 0%,
+    rgba(46, 8, 62, 0.5) 45%,
+    rgba(2, 6, 23, 0.72) 100%
+  );
+}
+
+/* Web / orientación horizontal: pequeño movimiento de rebote */
+@keyframes nonstop-bg-float {
+  0%   { transform: translate3d(0, 0, 0) scale(1.02); }
+  50%  { transform: translate3d(0, -1.4%, 0) scale(1.05); }
+  100% { transform: translate3d(0, 0.9%, 0) scale(1.02); }
+}
+
+/* Móvil / orientación vertical: recorrido vertical de un extremo al otro */
+@media (max-width: 767px), (orientation: portrait) {
+  .nonstop-bg-layer {
+    inset: -35% 0;
+    background-position: center top;
+    opacity: 0.90;
+    animation: nonstop-bg-pan 24s ease-in-out infinite alternate;
+  }
+
+  @keyframes nonstop-bg-pan {
+    0%   { transform: translate3d(0, 0, 0) scale(1.01); }
+    100% { transform: translate3d(0, -30%, 0) scale(1.04); }
+  }
+}
+
+/* Mismo fondo animado dentro del banner principal de la landing */
+.nonstop-bg-layer.madness-bg-contained,
+.nonstop-bg-veil.madness-bg-contained {
+  position: absolute;
+}
+
+@media (max-width: 767px), (orientation: portrait) {
+  .nonstop-bg-layer.madness-bg-contained {
+    inset: -35% 0;
+  }
+}

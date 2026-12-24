@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { HelpCircle, X, MessageCircle, Clock, Ticket, CreditCard, Sparkles } from 'lucide-react';
+import NonstopAntiFraude from '@/components/NonstopAntiFraude';
 
 const NonstopHelpContext = createContext({ openHelp: () => {}, closeHelp: () => {} });
 
@@ -122,6 +123,8 @@ export default function NonstopHelpProvider({ children }) {
                   </p>
                 </div>
               </div>
+
+              <NonstopAntiFraude />
 
               <div className="bg-yellow-400/20 border-2 border-yellow-300/60 rounded-2xl p-4 text-center">
                 <p className="text-yellow-200 font-bold text-sm sm:text-base">

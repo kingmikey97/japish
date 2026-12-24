@@ -19,9 +19,17 @@ export default function NonstopLayout({ children }) {
 
   return (
     <NonstopHelpProvider>
-      {children}
-      {/* El player vive en el layout: sigue sonando en todas las subrutas del flujo,
-          excepto en /japish/nonstop/admin y sus subrutas */}
+      {/* Fondo animado y música viven en el layout: se mantienen sin reiniciarse
+          durante toda la compra (/japish/nonstop y subrutas), excepto en admin */}
+      {!isAdminRoute && (
+        <>
+          <div className="nonstop-bg-layer" aria-hidden="true" />
+          <div className="nonstop-bg-veil" aria-hidden="true" />
+        </>
+      )}
+
+      <div className="relative z-10">{children}</div>
+
       {!isAdminRoute && <MusicPlayer autoPlay />}
     </NonstopHelpProvider>
   );

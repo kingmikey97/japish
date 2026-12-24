@@ -90,13 +90,13 @@ export default function NonStopMadness() {
   };
   
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f97316_0%,_#a21caf_28%,_#312e81_58%,_#020617_100%)]">
+    <div className="min-h-screen">
       
       {/* Header con animación */}
       <header className="relative overflow-hidden border-b-4 border-yellow-300/90">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(250,204,21,0.25),rgba(244,114,182,0.18),rgba(168,85,247,0.25),rgba(34,211,238,0.15))]"></div>
         <div className="absolute -top-10 -left-10 w-44 h-44 bg-yellow-300/20 rounded-full blur-3xl"></div>
-        <div className="absolute top-10 right-0 w-52 h-52 bg-fuchsia-400/20 rounded-full blur-3xl"></div>
+        <div className="absolute top-0 right-10 w-52 h-52 bg-fuchsia-400/20 rounded-full blur-3xl"></div>
         
         <div className="relative container mx-auto px-4 py-8 md:py-10">
           <div className="text-center">
@@ -114,18 +114,18 @@ export default function NonStopMadness() {
               </span>
             </h1>
             <p className="text-pink-100/90 font-semibold text-sm sm:text-base md:text-lg mb-5">
-              El viaje de fiesta empieza antes de llegar a Cochabamba
+              La fiesta empieza antes de llegar a Cochitaaa!!!
             </p>
             
             {/* Subtítulo */}
             <div className="flex flex-wrap justify-center items-center gap-3 md:gap-6 text-white text-sm sm:text-base md:text-xl">
               <div className="flex items-center gap-2 bg-black/25 border border-white/15 rounded-full px-4 py-2 backdrop-blur-sm">
                 <MapPin className="text-yellow-300" size={20} />
-                <span className="font-bold">La Paz Cochabamba</span>
+                <span className="font-bold">La Paz → Cochabamba</span>
               </div>
               <div className="flex items-center gap-2 bg-black/25 border border-white/15 rounded-full px-4 py-2 backdrop-blur-sm">
                 <Calendar className="text-pink-300" size={20} />
-                <span className="font-bold">Salida 23:00  5 FEB 2027</span>
+                <span className="font-bold">Salida 23:00 • 5 FEB 2027</span>
               </div>
               <div className="flex items-center gap-2 bg-black/25 border border-white/15 rounded-full px-4 py-2 backdrop-blur-sm">
                 <PartyPopper className="text-cyan-300" size={20} />
@@ -279,7 +279,7 @@ export default function NonStopMadness() {
               {/* Conductor */}
               <div className="mb-6">
                 <div className="bg-yellow-400/20 border-2 border-yellow-400 rounded-xl py-3 px-4 text-center">
-                  <span className="text-yellow-400 font-black text-lg"> CONDUCTOR</span>
+                  <span className="text-yellow-400 font-black text-lg">🚗 CONDUCTOR</span>
                 </div>
               </div>
               
@@ -401,7 +401,7 @@ export default function NonStopMadness() {
       <footer className="border-t-4 border-yellow-300/80 bg-black/40 backdrop-blur-sm py-6 mt-12">
         <div className="container mx-auto px-4 text-center">
           <p className="text-white font-bold">
-            🎉 NON STOP MADNESS - La Paz  Cochabamba 🎉
+            🎉 NON STOP MADNESS - La Paz → Cochabamba 🎉
           </p>
           <p className="text-pink-200/80 text-sm mt-2">
             Bus VIP Leito | Viaje seguro, cómodo y con ambiente de fiesta

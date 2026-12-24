@@ -488,7 +488,11 @@ function ReservaCard({ reserva, onConfirmar, onCancelar, formatFecha }) {
           <div className="mt-4 pt-4 border-t border-white/10">
             <h4 className="text-white font-bold mb-3">👥 Detalles de Pasajeros:</h4>
             
-            {reserva.pasajeros && reserva.pasajeros.length > 0 ? (
+            {reserva.error_pasajeros ? (
+              <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 text-red-300 text-sm">
+                ⚠️ No se pudieron cargar los pasajeros: {reserva.error_pasajeros}
+              </div>
+            ) : reserva.pasajeros && reserva.pasajeros.length > 0 ? (
               <div className="grid gap-3">
                 {reserva.pasajeros.map((pasajero, idx) => (
                   <div key={idx} className="bg-white/5 rounded-lg p-4 border border-white/10">
@@ -515,7 +519,7 @@ function ReservaCard({ reserva, onConfirmar, onCancelar, formatFecha }) {
               </div>
             ) : (
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 text-yellow-400 text-sm">
-                ⚠️ No se encontraron datos de pasajeros
+                ⚠️ Esta reserva no tiene pasajeros registrados
               </div>
             )}
             
