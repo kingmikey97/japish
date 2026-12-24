@@ -4,6 +4,7 @@ import { useState, useEffect, use } from 'react';
 import { X, Download, CheckCircle, AlertCircle, Sparkles, PartyPopper, HelpCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useNonstopHelp } from '@/components/NonstopHelp';
+import NonstopAntiFraude from '@/components/NonstopAntiFraude';
 
 export default function RegistroNonStop({ searchParams }) {
   const router = useRouter();
@@ -173,7 +174,7 @@ export default function RegistroNonStop({ searchParams }) {
   
   if (selectedSeats.length === 0) {
     return (
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f97316_0%,_#a21caf_28%,_#312e81_58%,_#020617_100%)] flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4">
         <div className="bg-gray-950/90 border-2 border-yellow-300/70 rounded-2xl p-8 text-center max-w-md w-full shadow-[0_0_35px_rgba(236,72,153,0.25)]">
           <AlertCircle size={48} className="text-yellow-300 mx-auto mb-4" />
           <h2 className="text-2xl font-black text-white mb-2">No hay asientos seleccionados</h2>
@@ -182,7 +183,7 @@ export default function RegistroNonStop({ searchParams }) {
             onClick={() => router.push('/japish/nonstop')}
             className="bg-gradient-to-r from-yellow-400 via-pink-500 to-cyan-400 text-slate-950 font-black px-6 py-3 rounded-xl hover:scale-105 transition-all"
           >
-            Volver a Selecci?n
+            Volver a Selección
           </button>
         </div>
       </div>
@@ -190,7 +191,7 @@ export default function RegistroNonStop({ searchParams }) {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#f97316_0%,_#a21caf_28%,_#312e81_58%,_#020617_100%)] relative">
+    <div className="min-h-screen relative">
 
       {/* Header */}
       <header className="border-b-4 border-yellow-300/90 bg-black/35 backdrop-blur-md sticky top-0 z-40">
@@ -204,7 +205,7 @@ export default function RegistroNonStop({ searchParams }) {
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-pink-200 to-cyan-200">
               REGISTRO DE PASAJEROS
             </h1>
-            <p className="text-yellow-200 font-bold mt-2 text-sm sm:text-base">Non Stop Madness | La Paz ? Cochabamba</p>
+            <p className="text-yellow-200 font-bold mt-2 text-sm sm:text-base">Non Stop Madness | La Paz → Cochabamba</p>
           </div>
         </div>
       </header>
@@ -370,6 +371,9 @@ export default function RegistroNonStop({ searchParams }) {
                   {codigoDeposito}
                 </code>
               </div>
+              <div className="mt-5 text-left">
+                <NonstopAntiFraude compact />
+              </div>
             </div>
           </div>
           
@@ -453,17 +457,33 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
   
   const totalPagar = selectedSeats.length * precioAsiento;
   
-  const descargarQR = () => {
-    if (qrUrl) {
-      // Crear un enlace temporal para descargar
+  const descargarQR = async () => {
+    if (!qrUrl) {
+      alert('QR no disponible');
+      return;
+    }
+    try {
+      // Descarga real del archivo (funciona también con URLs de Supabase Storage)
+      const response = await fetch(qrUrl);
+      if (!response.ok) throw new Error('No se pudo descargar el QR');
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = qrUrl;
-      link.download = 'qr-pago-nonstop.png';
+      link.href = objectUrl;
+      link.download = 'qr-yape-nonstop-madness.png';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    } else {
-      alert('QR no disponible');
+      URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      console.error('Error descargando QR:', error);
+      const link = document.createElement('a');
+      link.href = qrUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   };
   
@@ -552,6 +572,10 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
                 <li className="font-bold">Envía el comprobante por WhatsApp al: <a href={`https://wa.me/${whatsappPagos}`} target="_blank" rel="noopener noreferrer" className="text-green-400 underline hover:text-green-300">+{whatsappPagos}</a></li>
                 <li className="font-bold">Recibirás confirmación en máximo 2 horas</li>
               </ol>
+
+              <div className="mt-5">
+                <NonstopAntiFraude />
+              </div>
               
               <div className="mt-4 bg-red-500/20 border-2 border-red-400 rounded-xl p-4">
                 <p className="text-red-400 font-black text-center">

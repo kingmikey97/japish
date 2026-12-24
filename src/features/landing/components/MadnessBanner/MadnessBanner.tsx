@@ -27,7 +27,11 @@ export function MadnessBanner() {
       {/* Fondo animado */}
       <div className="madness-gradient absolute inset-0" aria-hidden="true" />
 
-      {/* Partículas flotantes */}
+      {/* Imagen del evento con la misma animación que en la compra de boletos */}
+      <div className="nonstop-bg-layer madness-bg-contained" aria-hidden="true" />
+      <div className="nonstop-bg-veil madness-bg-contained" aria-hidden="true" />
+
+      {/* Partículas flotantes (se mantienen) */}
       <div className="absolute inset-0 opacity-20" aria-hidden="true">
         {particles.map((particle, index) => (
           <span
