@@ -2,59 +2,78 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Music, MapPin, Calendar, ArrowRight, Users, Sparkles, PartyPopper } from 'lucide-react';
+import { MapPin, Calendar, ArrowRight, Users, Sparkles, PartyPopper, Wifi, Bus } from 'lucide-react';
+
+// Precio único por asiento en Bs. (sincronizado con configuracion.precio_asiento)
+const PRECIO_ASIENTO = 250;
+const BUS_POR_DEFECTO = 'bus-001';
 
 export default function NonStopMadness() {
   const router = useRouter();
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [precioAsiento, setPrecioAsiento] = useState(220);
-  
-  // Cargar precio desde configuración
+  const [busSeleccionado, setBusSeleccionado] = useState(BUS_POR_DEFECTO);
+  const [buses, setBuses] = useState([]);
+  const precioAsiento = PRECIO_ASIENTO;
+
+  // Cargar buses activos (soporte multi-bus sin afectar al primero)
   useEffect(() => {
-    async function cargarPrecio() {
+    let cancelado = false;
+    async function cargarBuses() {
       try {
-        const { obtenerConfiguracion } = await import('@/lib/database-nonstop');
-        const config = await obtenerConfiguracion();
-        if (config && config.precio_asiento) {
-          setPrecioAsiento(parseInt(config.precio_asiento));
+        const { obtenerBuses } = await import('@/lib/database-nonstop');
+        const lista = await obtenerBuses();
+        if (cancelado) return;
+
+        const activos = lista && lista.length > 0 ? lista : [{ codigo: BUS_POR_DEFECTO, nombre: 'Bus 1 - Non Stop Madness' }];
+        setBuses(activos);
+
+        const busEnUrl = new URLSearchParams(window.location.search).get('bus');
+        if (busEnUrl && activos.some(b => b.codigo === busEnUrl)) {
+          setBusSeleccionado(busEnUrl);
+        } else if (!activos.some(b => b.codigo === BUS_POR_DEFECTO)) {
+          setBusSeleccionado(activos[0].codigo);
         }
       } catch (error) {
-        console.error('Error cargando precio:', error);
+        console.error('Error cargando buses:', error);
       }
     }
-    cargarPrecio();
+    cargarBuses();
+    return () => { cancelado = true; };
   }, []);
-  
-  // Cargar asientos ocupados desde Supabase
+
+  // Cargar asientos ocupados del bus seleccionado desde Supabase
   useEffect(() => {
+    let cancelado = false;
     async function cargarAsientosOcupados() {
       try {
         const { obtenerAsientosNoDisponibles, expirarReservasVencidas } = await import('@/lib/database-nonstop');
-        
+
         // IMPORTANTE: Expirar reservas vencidas ANTES de cargar los asientos
-        // Esto asegura que siempre mostremos información actualizada
         await expirarReservasVencidas();
-        
-        // Ahora sí cargar los asientos no disponibles
-        const asientosNoDisponibles = await obtenerAsientosNoDisponibles();
-        setOccupiedSeats(asientosNoDisponibles);
+
+        const asientosNoDisponibles = await obtenerAsientosNoDisponibles(busSeleccionado);
+        if (!cancelado) setOccupiedSeats(asientosNoDisponibles);
       } catch (error) {
         console.error('Error cargando asientos:', error);
-        // Continuar con array vacío si hay error
-        setOccupiedSeats([]);
+        if (!cancelado) setOccupiedSeats([]);
       } finally {
-        setLoading(false);
+        if (!cancelado) setLoading(false);
       }
     }
-    
+
+    setLoading(true);
+    setSelectedSeats([]);
     cargarAsientosOcupados();
-    
+
     // Recargar cada 30 segundos para mantener actualizado
     const interval = setInterval(cargarAsientosOcupados, 30000);
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      cancelado = true;
+      clearInterval(interval);
+    };
+  }, [busSeleccionado]);
   
   const isSeatOccupied = (seatId) => occupiedSeats.includes(seatId);
   const isSeatSelected = (seatId) => selectedSeats.includes(seatId);
@@ -85,7 +104,7 @@ export default function NonStopMadness() {
     if (selectedSeats.length > 0) {
       // Navegación client-side para no recargar la página ni cortar la música
       const seatsParam = selectedSeats.join(',');
-      router.push(`/japish/nonstop/registro?seats=${seatsParam}`);
+      router.push(`/japish/nonstop/registro?seats=${seatsParam}&bus=${busSeleccionado}`);
     }
   };
   
@@ -123,13 +142,21 @@ export default function NonStopMadness() {
                 <MapPin className="text-yellow-300" size={20} />
                 <span className="font-bold">La Paz → Cochabamba</span>
               </div>
+              <div className="flex items-center gap-2 bg-red-500/25 border border-red-300/50 rounded-full px-4 py-2 backdrop-blur-sm">
+                <ArrowRight className="text-red-200" size={20} />
+                <span className="font-black">SOLO DE IDA • SIN REGRESO</span>
+              </div>
               <div className="flex items-center gap-2 bg-black/25 border border-white/15 rounded-full px-4 py-2 backdrop-blur-sm">
                 <Calendar className="text-pink-300" size={20} />
                 <span className="font-bold">Salida 23:00 • 5 FEB 2027</span>
               </div>
               <div className="flex items-center gap-2 bg-black/25 border border-white/15 rounded-full px-4 py-2 backdrop-blur-sm">
                 <PartyPopper className="text-cyan-300" size={20} />
-                <span className="font-bold">Bus VIP Leito + ambiente fiesta</span>
+                <span className="font-bold">Bus Fiesta 3 filas + ambiente fiesta</span>
+              </div>
+              <div className="flex items-center gap-2 bg-green-500/20 border border-green-300/50 rounded-full px-4 py-2 backdrop-blur-sm">
+                <Wifi className="text-green-300" size={20} />
+                <span className="font-bold">WiFi gratis real (lives / conectado)</span>
               </div>
             </div>
           </div>
@@ -143,7 +170,7 @@ export default function NonStopMadness() {
         <div className="max-w-6xl mx-auto mb-8">
           <div className="bg-gradient-to-r from-yellow-400 via-fuchsia-500 to-cyan-400 p-1 rounded-2xl shadow-[0_0_35px_rgba(236,72,153,0.25)]">
             <div className="bg-gray-950/90 rounded-2xl p-4 sm:p-6 backdrop-blur-sm">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 text-center">
                 <div className="bg-white/5 rounded-xl p-3 border border-white/10">
                   <div className="text-yellow-300 font-bold text-xs sm:text-sm mb-1">ORIGEN</div>
                   <div className="text-white text-xl sm:text-2xl font-black">La Paz</div>
@@ -152,12 +179,20 @@ export default function NonStopMadness() {
                   <div className="text-pink-300 font-bold text-xs sm:text-sm mb-1">DESTINO</div>
                   <div className="text-white text-xl sm:text-2xl font-black">Cochabamba</div>
                 </div>
+                <div className="bg-red-500/15 rounded-xl p-3 border border-red-400/50">
+                  <div className="text-red-300 font-bold text-xs sm:text-sm mb-1">TIPO DE VIAJE</div>
+                  <div className="text-white text-lg sm:text-xl font-black">SOLO DE IDA (sin vuelta)</div>
+                </div>
                 <div className="bg-white/5 rounded-xl p-3 border border-white/10">
                   <div className="text-cyan-300 font-bold text-xs sm:text-sm mb-1">DURACIÓN</div>
                   <div className="text-white text-xl sm:text-2xl font-black">8 horas</div>
                 </div>
+                <div className="bg-green-500/15 rounded-xl p-3 border border-green-400/50">
+                  <div className="text-green-300 font-bold text-xs sm:text-sm mb-1">WIFI A BORDO</div>
+                  <div className="text-white text-lg sm:text-xl font-black">Gratis real (lives / conexión)</div>
+                </div>
                 <div className="bg-white/5 rounded-xl p-3 border border-white/10">
-                  <div className="text-lime-300 font-bold text-xs sm:text-sm mb-1">PRECIO</div>
+                  <div className="text-lime-300 font-bold text-xs sm:text-sm mb-1">PRECIO POR ASIENTO</div>
                   <div className="text-white text-xl sm:text-2xl font-black">Bs. {precioAsiento}</div>
                 </div>
               </div>
@@ -165,6 +200,34 @@ export default function NonStopMadness() {
           </div>
         </div>
         
+        {/* Selector de bus (aparece automáticamente cuando hay más de un bus activo) */}
+        {buses.length > 1 && (
+          <div className="max-w-6xl mx-auto mb-8">
+            <div className="bg-gray-950/85 backdrop-blur-sm border-2 border-cyan-300/70 rounded-2xl p-4 sm:p-5 shadow-[0_0_25px_rgba(34,211,238,0.15)]">
+              <p className="text-cyan-300 font-black text-sm sm:text-base mb-3 flex items-center justify-center gap-2">
+                <Bus size={20} />
+                ELIGE TU BUS ({buses.length} disponibles)
+              </p>
+              <div className="flex flex-wrap justify-center gap-3">
+                {buses.map(bus => (
+                  <button
+                    key={bus.codigo}
+                    type="button"
+                    onClick={() => setBusSeleccionado(bus.codigo)}
+                    className={`px-5 py-3 rounded-xl font-black border-2 transition-all text-sm sm:text-base ${
+                      busSeleccionado === bus.codigo
+                        ? 'bg-gradient-to-r from-yellow-400 to-orange-500 text-slate-950 border-yellow-300 scale-105 shadow-lg shadow-yellow-500/30'
+                        : 'bg-white/10 text-white border-white/25 hover:bg-white/20'
+                    }`}
+                  >
+                    🚌 {bus.nombre || bus.codigo}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Leyenda */}
         <div className="max-w-6xl mx-auto mb-8">
           <div className="bg-gray-950/75 backdrop-blur-sm border-2 border-yellow-300/70 rounded-2xl p-4 sm:p-6 shadow-[0_0_30px_rgba(250,204,21,0.12)]">
@@ -404,7 +467,7 @@ export default function NonStopMadness() {
             🎉 NON STOP MADNESS - La Paz → Cochabamba 🎉
           </p>
           <p className="text-pink-200/80 text-sm mt-2">
-            Bus VIP Leito | Viaje seguro, cómodo y con ambiente de fiesta
+            Bus Fiesta 3 filas | Viaje SOLO DE IDA (sin regreso) | WiFi gratis real para lives y conexión
           </p>
         </div>
       </footer>

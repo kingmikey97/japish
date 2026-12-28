@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { HelpCircle, X, MessageCircle, Clock, Ticket, CreditCard, Sparkles } from 'lucide-react';
+import { HelpCircle, X, MessageCircle, Clock, Ticket, CreditCard, Sparkles, Wifi, ArrowRight } from 'lucide-react';
 import NonstopAntiFraude from '@/components/NonstopAntiFraude';
 
 const NonstopHelpContext = createContext({ openHelp: () => {}, closeHelp: () => {} });
@@ -88,6 +88,18 @@ export default function NonstopHelpProvider({ children }) {
               <p className="text-pink-100 font-bold text-center">
                 Te explicamos paso a paso cómo reservar tus asientos para Non Stop Madness 🎉
               </p>
+
+              <div className="bg-red-500/15 border-2 border-red-400/50 rounded-2xl p-4 text-center space-y-1">
+                <p className="text-red-200 font-black text-sm sm:text-base flex items-center justify-center gap-2">
+                  <ArrowRight size={18} /> VIAJE SOLO DE IDA (La Paz → Cochabamba, NO incluye regreso)
+                </p>
+                <p className="text-yellow-200 font-bold text-sm">
+                  Bs. 250 por asiento • Bus Fiesta 3 filas
+                </p>
+                <p className="text-green-300 font-bold text-sm flex items-center justify-center gap-2">
+                  <Wifi size={16} /> WiFi gratis real a bordo para lives y mantenerse conectado
+                </p>
+              </div>
 
               <div className="bg-white/10 border border-white/20 rounded-2xl p-4 sm:p-5 flex gap-4 items-start">
                 <Ticket size={28} className="text-yellow-300 shrink-0 mt-1" />
