@@ -1,48 +1,38 @@
 'use client';
 
 import { useState, useEffect, use } from 'react';
-import { X, Download, CheckCircle, AlertCircle, Sparkles, PartyPopper, HelpCircle } from 'lucide-react';
+import { X, Download, CheckCircle, AlertCircle, Sparkles, PartyPopper, HelpCircle, Wifi, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useNonstopHelp } from '@/components/NonstopHelp';
 import NonstopAntiFraude from '@/components/NonstopAntiFraude';
+
+// Precio único por asiento en Bs. (sincronizado con configuracion.precio_asiento)
+const PRECIO_ASIENTO = 250;
+const BUS_POR_DEFECTO = 'bus-001';
 
 export default function RegistroNonStop({ searchParams }) {
   const router = useRouter();
   
   // Los asientos seleccionados vienen como parámetro de URL
-  // Ejemplo: /japish/nonstop/registro?seats=PB-1A,PA-3C
+  // Ejemplo: /japish/nonstop/registro?seats=PB-1A,PA-3C&bus=bus-001
   // En Next.js 15+, searchParams es una Promise que debe ser unwrapped
   const params = use(searchParams);
-  const selectedSeats = params?.seats?.split(',') || [];
+  const selectedSeats = params?.seats?.split(',').filter(Boolean) || [];
+  const busSeleccionado = params?.bus || BUS_POR_DEFECTO;
+  const precioAsiento = PRECIO_ASIENTO;
   
   const [formData, setFormData] = useState({});
   const [bebidaPreferida, setBebidaPreferida] = useState('');
   const [codigoDeposito, setCodigoDeposito] = useState('');
+  const [aceptaTerminos, setAceptaTerminos] = useState(false);
   const [showQRModal, setShowQRModal] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [precioAsiento, setPrecioAsiento] = useState(220);
-  
-  // Cargar precio desde configuración
-  useEffect(() => {
-    async function cargarPrecio() {
-      try {
-        const { obtenerConfiguracion } = await import('@/lib/database-nonstop');
-        const config = await obtenerConfiguracion();
-        if (config && config.precio_asiento) {
-          setPrecioAsiento(parseInt(config.precio_asiento));
-        }
-      } catch (error) {
-        console.error('Error cargando precio:', error);
-      }
-    }
-    cargarPrecio();
-  }, []);
   
   // Generar código de depósito al cargar - SOLO UNA VEZ
   useEffect(() => {
     if (selectedSeats.length > 0 && !codigoDeposito) {
-      const codigo = generarCodigoDeposito(selectedSeats);
+      const codigo = generarCodigoDeposito(selectedSeats, busSeleccionado);
       setCodigoDeposito(codigo);
       
       // Inicializar formData con campos vacíos para cada asiento
@@ -68,11 +58,14 @@ export default function RegistroNonStop({ searchParams }) {
     return codigo.toLowerCase();
   };
   
-  // Generar código completo: nstm-[asientos]-[random]
-  const generarCodigoDeposito = (seats) => {
+  // Generar código completo: nstm-[asientos]-[random] (nstm-[bus]-[asientos]-[random] para buses adicionales)
+  const generarCodigoDeposito = (seats, busId = BUS_POR_DEFECTO) => {
     const asientosStr = seats.map(s => s.toLowerCase()).join('%');
     const codigoRandom = generarCodigoAleatorio();
-    return `nstm-${asientosStr}-${codigoRandom}`;
+    // El primer bus mantiene su formato original; los nuevos incluyen el bus para evitar colisiones
+    return busId === BUS_POR_DEFECTO
+      ? `nstm-${asientosStr}-${codigoRandom}`
+      : `nstm-${busId}-${asientosStr}-${codigoRandom}`;
   };
   
   // Manejar cambios en los inputs
@@ -120,6 +113,10 @@ export default function RegistroNonStop({ searchParams }) {
     if (!bebidaPreferida) {
       newErrors['bebida'] = 'Selecciona una bebida';
     }
+
+    if (!aceptaTerminos) {
+      newErrors['terminos'] = 'Debes leer y aceptar los términos y condiciones para realizar la compra';
+    }
     
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -147,8 +144,9 @@ export default function RegistroNonStop({ searchParams }) {
         // Calcular total
         const totalPagar = selectedSeats.length * precioAsiento;
         
-        // Guardar en Supabase
+        // Guardar en Supabase (asociado al bus elegido)
         const resultado = await crearReserva({
+          busId: busSeleccionado,
           asientos: selectedSeats,
           codigoDeposito,
           bebidaPreferida,
@@ -206,6 +204,17 @@ export default function RegistroNonStop({ searchParams }) {
               REGISTRO DE PASAJEROS
             </h1>
             <p className="text-yellow-200 font-bold mt-2 text-sm sm:text-base">Non Stop Madness | La Paz → Cochabamba</p>
+            <div className="flex flex-wrap justify-center gap-2 mt-3 text-xs sm:text-sm">
+              <span className="bg-red-500/25 border border-red-400/60 text-red-100 font-black px-3 py-1 rounded-full flex items-center gap-1">
+                <ArrowRight size={14} /> SOLO DE IDA (NO INCLUYE REGRESO)
+              </span>
+              <span className="bg-green-500/20 border border-green-400/60 text-green-100 font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                <Wifi size={14} /> WiFi gratis real (lives / conexión)
+              </span>
+              <span className="bg-white/10 border border-yellow-300/50 text-yellow-200 font-bold px-3 py-1 rounded-full">
+                Bs. {precioAsiento} por asiento
+              </span>
+            </div>
           </div>
         </div>
       </header>
@@ -225,16 +234,23 @@ export default function RegistroNonStop({ searchParams }) {
                   </div>
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-4 text-white">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-white">
                 <div>
                   <p className="text-gray-400 text-sm">Cantidad de pasajeros</p>
                   <p className="text-2xl font-black text-yellow-400">{selectedSeats.length}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-gray-400 text-sm">Bus asignado</p>
+                  <p className="text-lg font-black text-cyan-300">{busSeleccionado}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-gray-400 text-sm">Total a pagar</p>
                   <p className="text-2xl font-black text-pink-400">Bs. {selectedSeats.length * precioAsiento}</p>
                 </div>
               </div>
+              <p className="text-red-300 text-xs sm:text-sm font-bold mt-3">
+                ⚠️ Viaje SOLO DE IDA (La Paz → Cochabamba). El precio NO incluye regreso.
+              </p>
             </div>
           </div>
         </div>
@@ -377,6 +393,88 @@ export default function RegistroNonStop({ searchParams }) {
             </div>
           </div>
           
+          {/* Disclaimer legal y aceptación obligatoria */}
+          <div className="bg-gray-950/90 border-2 border-yellow-300/70 rounded-2xl p-5 sm:p-7 mb-8 shadow-[0_0_30px_rgba(250,204,21,0.12)]">
+            <h3 className="text-yellow-300 font-black text-xl sm:text-2xl mb-4 flex items-center gap-2">
+              <ShieldCheck size={26} />
+              TÉRMINOS Y CONDICIONES DEL VIAJE
+            </h3>
+            <div className="max-h-64 overflow-y-auto pr-2 space-y-3 text-gray-200 text-xs sm:text-sm leading-relaxed">
+              <p>
+                <strong className="text-white">1. Viaje SOLO DE IDA:</strong> el boleto corresponde
+                exclusivamente al trayecto <strong className="text-yellow-200">La Paz → Cochabamba</strong> con
+                salida programada el <strong className="text-yellow-200">5 de FEB de 2027 a las 23:00</strong>.
+                <strong className="text-red-300"> NO incluye viaje de regreso (vuelta)</strong>, traslados
+                adicionales ni hospedaje.
+              </p>
+              <p>
+                <strong className="text-white">2. Precio y servicios incluidos:</strong> Bs.{' '}
+                <strong className="text-yellow-200">{precioAsiento}</strong> por asiento/pasajero en{' '}
+                <strong className="text-white">Bus Fiesta 3 filas</strong>. Incluye bebida de cortesía
+                (mojito o sangría) y <strong className="text-green-300">WiFi gratis real a bordo</strong> para
+                mantenerse conectado o realizar lives, sujeto a la cobertura de red móvil existente en la ruta.
+              </p>
+              <p>
+                <strong className="text-white">3. Reserva y pago:</strong> los asientos se mantienen
+                reservados por <strong className="text-yellow-200">10 minutos</strong>; vencido ese plazo sin
+                pago confirmado se liberan automáticamente. El pago se efectúa vía Yape a nombre de{' '}
+                <strong className="text-yellow-200">Michael Brayan Mamani Cruz</strong>, incluyendo el código
+                de depósito y enviando el comprobante por WhatsApp. La compra se confirma únicamente tras la
+                validación del administrador y <strong className="text-red-300">no es reembolsable</strong> ni
+                transferible sin autorización expresa.
+              </p>
+              <p>
+                <strong className="text-white">4. Responsabilidad del pasajero:</strong> presentar documento
+                de identidad vigente, puntualidad al embarque, acceso al punto de salida indicado, y respeto de
+                las normas de seguridad y convivencia (prohibido fumar, portar sustancias ilícitas o armas, y
+                dañar el vehículo). El organizador no se hace responsable por pérdida de pertenencias personales
+                ni por interrupciones del servicio de WiFi ajenas a su control.
+              </p>
+              <p>
+                <strong className="text-white">5. Modificaciones y fuerza mayor:</strong> por razones
+                operativas, de seguridad o fuerza mayor, el organizador podrá reasignar un bus de su flota
+                (Bus Fiesta 3 filas), ajustar horarios o reprogramar el viaje, comunicando cualquier cambio a
+                los pasajeros registrados.
+              </p>
+              <p>
+                <strong className="text-white">6. Aceptación:</strong> al marcar la casilla declaro haber
+                leído, comprendido y aceptado voluntariamente estos términos, y que los datos personales
+                proporcionados son verdaderos y pertenecen a los pasajeros del viaje.
+              </p>
+            </div>
+
+            <label className={`mt-5 flex items-start gap-3 cursor-pointer rounded-xl p-4 border-2 transition-all ${
+              errors['terminos']
+                ? 'bg-red-500/15 border-red-500'
+                : aceptaTerminos
+                  ? 'bg-green-500/15 border-green-400'
+                  : 'bg-white/5 border-white/20 hover:border-yellow-300/60'
+            }`}>
+              <input
+                type="checkbox"
+                checked={aceptaTerminos}
+                onChange={(e) => {
+                  setAceptaTerminos(e.target.checked);
+                  if (e.target.checked) {
+                    setErrors(prev => {
+                      const newErrors = { ...prev };
+                      delete newErrors['terminos'];
+                      return newErrors;
+                    });
+                  }
+                }}
+                className="mt-1 w-5 h-5 accent-yellow-400 flex-shrink-0 cursor-pointer"
+              />
+              <span className="text-white font-bold text-sm sm:text-base">
+                He leído y <span className="text-yellow-300">ACEPTO</span> los términos y condiciones del viaje
+                (SOLO DE IDA, sin regreso) y el disclaimer legal descrito anteriormente.
+              </span>
+            </label>
+            {errors['terminos'] && (
+              <p className="text-red-400 text-sm font-bold mt-2 text-center">{errors['terminos']}</p>
+            )}
+          </div>
+
           {/* Botón enviar */}
           <button
             type="submit"
@@ -422,8 +520,8 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
   const router = useRouter();
   const { openHelp } = useNonstopHelp();
   const [qrUrl, setQrUrl] = useState('');
-  const [whatsappPagos, setWhatsappPagos] = useState('');
-  const [precioAsiento, setPrecioAsiento] = useState(220);
+  const [whatsappPagos, setWhatsappPagos] = useState('59164256727');
+  const precioAsiento = PRECIO_ASIENTO;
   const [loading, setLoading] = useState(true);
   const [aceptado, setAceptado] = useState(false);
 
@@ -442,8 +540,7 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
         
         if (config) {
           setQrUrl(config.qr_pago_url || '');
-          setWhatsappPagos(config.whatsapp_pagos || '591XXXXXXXX');
-          setPrecioAsiento(parseInt(config.precio_asiento) || 220);
+          setWhatsappPagos(config.whatsapp_pagos || '59164256727');
         }
       } catch (error) {
         console.error('Error cargando configuración:', error);
@@ -566,6 +663,10 @@ function QRModal({ codigoDeposito, selectedSeats, formData, bebidaPreferida, onC
             {/* Instrucciones */}
             <div className="bg-yellow-400/20 border-2 border-yellow-400 rounded-2xl p-6 mb-8">
               <h3 className="text-yellow-400 font-black text-xl mb-4">📱 INSTRUCCIONES DE PAGO</h3>
+              <p className="text-red-200 font-black text-sm sm:text-base mb-3 bg-red-500/20 border border-red-400/50 rounded-lg px-3 py-2">
+                ⚠️ Viaje SOLO DE IDA (La Paz → Cochabamba, sin regreso) • Bs. {precioAsiento} por asiento •
+                Bus Fiesta 3 filas con WiFi gratis real
+              </p>
               <ol className="text-white space-y-2 list-decimal list-inside">
                 <li className="font-bold">Realiza el depósito de <span className="text-yellow-400">Bs. {totalPagar}</span></li>
                 <li className="font-bold">En la descripción del depósito incluye: <code className="bg-black/50 px-2 py-1 rounded text-yellow-400">{codigoDeposito}</code></li>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { CheckCircle, XCircle, Clock, Users, DollarSign, RefreshCw, Eye, Filter, Lock } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, Users, DollarSign, RefreshCw, Eye, Filter, Lock, Download, Bus, FileText } from 'lucide-react';
 
 // ============================================
 // CREDENCIALES DE ADMIN (Cambiar según necesites)
@@ -16,8 +16,11 @@ export default function PanelAdmin() {
   const [autenticado, setAutenticado] = useState(false);
   const [usuarioActual, setUsuarioActual] = useState('');
   const [reservas, setReservas] = useState([]);
+  const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [descargandoPDF, setDescargandoPDF] = useState(false);
   const [filtro, setFiltro] = useState('todas');
+  const [busFiltro, setBusFiltro] = useState('todos');
   const [stats, setStats] = useState({
     total: 0,
     reservadas: 0,
@@ -26,8 +29,8 @@ export default function PanelAdmin() {
     totalIngresos: 0
   });
 
-  // Cargar reservas
-  const cargarReservas = async () => {
+  // Cargar reservas (de todos los buses o de un bus específico)
+  const cargarReservas = async (bus = busFiltro) => {
     try {
       setLoading(true);
       const { obtenerReservasAdmin, expirarReservasVencidas } = await import('@/lib/database-nonstop');
@@ -35,7 +38,7 @@ export default function PanelAdmin() {
       // Liberar primero las reservas que ya cumplieron los 10 minutos
       await expirarReservasVencidas();
 
-      const data = await obtenerReservasAdmin();
+      const data = await obtenerReservasAdmin(bus);
       setReservas(data || []);
       
       // Calcular estadísticas
@@ -60,14 +63,46 @@ export default function PanelAdmin() {
     }
   };
 
-  // useEffect - solo cargar si está autenticado
+  // useEffect - solo cargar si está autenticado (y recargar si cambia el bus filtrado)
   useEffect(() => {
     if (autenticado) {
-      cargarReservas();
-      const interval = setInterval(cargarReservas, 30000);
+      cargarReservas(busFiltro);
+      const interval = setInterval(() => cargarReservas(busFiltro), 30000);
       return () => clearInterval(interval);
     }
+  }, [autenticado, busFiltro]);
+
+  // Cargar lista de buses activos
+  useEffect(() => {
+    if (!autenticado) return;
+    let cancelado = false;
+    async function cargarBuses() {
+      try {
+        const { obtenerBuses } = await import('@/lib/database-nonstop');
+        const data = await obtenerBuses();
+        if (!cancelado) setBuses(data || []);
+      } catch (error) {
+        console.error('Error cargando buses:', error);
+      }
+    }
+    cargarBuses();
+    return () => { cancelado = true; };
   }, [autenticado]);
+
+  // Descargar PDF con los pasajeros de reservas pagadas
+  const descargarPDF = async () => {
+    try {
+      setDescargandoPDF(true);
+      const { descargarPDFPasajerosPagados } = await import('@/lib/pdf-pasajeros');
+      const cantidad = await descargarPDFPasajerosPagados(reservas);
+      alert(`✅ PDF descargado con ${cantidad} pasajero(s) con pago confirmado`);
+    } catch (error) {
+      console.error('Error generando PDF:', error);
+      alert('❌ ' + error.message);
+    } finally {
+      setDescargandoPDF(false);
+    }
+  };
 
   // Confirmar pago
   const confirmarPago = async (codigoDeposito) => {
@@ -157,7 +192,19 @@ export default function PanelAdmin() {
               </div>
               
               <button
-                onClick={cargarReservas}
+                onClick={descargarPDF}
+                disabled={descargandoPDF}
+                className={`flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-green-600 text-white font-bold px-4 py-2 rounded-lg transition-all ${
+                  descargandoPDF ? 'opacity-60 cursor-not-allowed' : 'hover:scale-105'
+                }`}
+                title="Descargar lista de pasajeros pagados en PDF"
+              >
+                <Download size={18} />
+                <span className="hidden sm:inline">{descargandoPDF ? 'Generando PDF...' : 'PDF PASAJEROS PAGADOS'}</span>
+              </button>
+
+              <button
+                onClick={() => cargarReservas(busFiltro)}
                 className="bg-white/10 hover:bg-white/20 text-white p-2 rounded-lg transition-all"
                 title="Recargar"
               >
@@ -227,7 +274,22 @@ export default function PanelAdmin() {
 
         {/* Filtros */}
         <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-4 mb-6">
-          <div className="flex items-center gap-4 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
+            <Bus size={20} className="text-cyan-400" />
+            <label className="text-gray-300 text-sm font-bold">Bus:</label>
+            <select
+              value={busFiltro}
+              onChange={(e) => setBusFiltro(e.target.value)}
+              className="bg-slate-900 border border-white/20 text-white rounded-lg px-3 py-2 text-sm font-bold focus:outline-none focus:border-yellow-400"
+            >
+              <option value="todos">Todos los buses</option>
+              {buses.map(bus => (
+                <option key={bus.codigo} value={bus.codigo}>
+                  {bus.nombre || bus.codigo}
+                </option>
+              ))}
+            </select>
+            <span className="text-gray-500">|</span>
             <Filter size={20} className="text-gray-400" />
             <button
               onClick={() => setFiltro('todas')}
@@ -268,6 +330,15 @@ export default function PanelAdmin() {
               }`}
             >
               Canceladas ({stats.canceladas})
+            </button>
+
+            <button
+              onClick={descargarPDF}
+              disabled={descargandoPDF}
+              className="sm:hidden ml-auto flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-green-600 text-white font-bold px-4 py-2 rounded-lg"
+            >
+              <FileText size={18} />
+              PDF PAGADOS
             </button>
           </div>
         </div>
@@ -449,6 +520,10 @@ function ReservaCard({ reserva, onConfirmar, onCancelar, formatFecha }) {
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2 flex-wrap">
               <h3 className="text-2xl font-black text-white">{reserva.codigo_deposito}</h3>
+              <span className="px-3 py-1 rounded-full text-xs font-black border-2 bg-cyan-500/20 border-cyan-400 text-cyan-300 flex items-center gap-1">
+                <Bus size={14} />
+                {reserva.bus_codigo || 'bus-001'}
+              </span>
               <span className={`px-3 py-1 rounded-full text-sm font-bold border-2 flex items-center gap-2 ${getEstadoColor(reserva.estado)}`}>
                 {getEstadoIcon(reserva.estado)}
                 {reserva.estado.toUpperCase()}

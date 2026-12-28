@@ -9,7 +9,7 @@ const DESTINOS_ESPECIALES = [
   {
     href: '/japish/nonstop',
     title: 'NON STOP THE MADNESS - Buses La Paz -> Cochabamba',
-    subtitle: 'Reserva tu asiento para el viaje',
+    subtitle: 'Reserva tu asiento • Viaje SOLO DE IDA • Bs. 250 • Bus Fiesta 3 filas',
     keywords: ['madness', 'non stop', 'nonstop', 'the madness', 'buses', 'bus', 'non stop madness'],
   },
 ];

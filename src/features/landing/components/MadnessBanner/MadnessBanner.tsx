@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bus, MapPin, Ticket, Wine, Clock, Sparkles } from "lucide-react";
+import { Bus, MapPin, Ticket, Wine, Clock, Sparkles, Wifi, ArrowRight } from "lucide-react";
 
 const particles = [
   { left: "6%", top: "20%", delay: "0s", duration: "6s" },
@@ -67,9 +67,13 @@ export function MadnessBanner() {
             <MapPin className="text-yellow-400" size={22} />
             <p className="text-white font-bold text-lg md:text-xl">La Paz → Cochabamba</p>
           </div>
+          <div className="bg-white/10 backdrop-blur-sm border-2 border-cyan-400 rounded-2xl px-6 py-3 flex items-center gap-2">
+            <ArrowRight className="text-cyan-300" size={22} />
+            <p className="text-white font-bold text-lg md:text-xl">Viaje SOLO DE IDA</p>
+          </div>
           <div className="bg-white/10 backdrop-blur-sm border-2 border-pink-400 rounded-2xl px-6 py-3 flex items-center gap-2">
             <Ticket className="text-pink-300" size={22} />
-            <p className="text-white font-bold text-lg md:text-xl">Bs. 220</p>
+            <p className="text-white font-bold text-lg md:text-xl">Bs. 250</p>
           </div>
           <div className="bg-white/10 backdrop-blur-sm border-2 border-purple-400 rounded-2xl px-6 py-3 flex items-center gap-2">
             <Wine className="text-purple-200" size={22} />
@@ -77,7 +81,11 @@ export function MadnessBanner() {
           </div>
           <div className="bg-white/10 backdrop-blur-sm border-2 border-orange-400 rounded-2xl px-6 py-3 flex items-center gap-2">
             <Bus className="text-orange-300" size={22} />
-            <p className="text-white font-bold text-lg md:text-xl">Bus VIP Leito</p>
+            <p className="text-white font-bold text-lg md:text-xl">Bus Fiesta 3 filas</p>
+          </div>
+          <div className="bg-white/10 backdrop-blur-sm border-2 border-green-400 rounded-2xl px-6 py-3 flex items-center gap-2">
+            <Wifi className="text-green-300" size={22} />
+            <p className="text-white font-bold text-lg md:text-xl">WiFi gratis real (lives / conexión)</p>
           </div>
         </div>
 
