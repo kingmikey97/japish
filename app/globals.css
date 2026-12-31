@@ -283,3 +283,8 @@ h1, h2, h3, h4, h5, h6 {
     inset: -35% 0;
   }
 }
+
+@keyframes wifi-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.25; }
+  50% { transform: scale(1.06); opacity: 0.7; }
+}
